@@ -8007,13 +8007,15 @@ static void picker_enter(void)
 			}
 		}
 	}
-	// Recent talkgroups
+	// Recent talkgroups, and the private calls we made (a parrot or echo test, a friend's ID)
 	for (uint8_t i = 0; i < ui_recent_count(); i++) {
 		const ui_recent_t *r = ui_recent_get(i);
-		if (r->group) {
+		if (r->group || r->out) {
 			memset(&t, 0, sizeof t);
 			t.id = r->dst;
-			t.group = true;
+			t.group = r->group;
+			if (!r->group)
+				strcpy(t.name, r->name);
 			pick_add(&t, TRN(TITLE_RECENT, "Recent"));
 		}
 	}

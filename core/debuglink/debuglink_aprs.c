@@ -154,6 +154,20 @@ static uint8_t set_field(uint8_t field, uint32_t val)
 	case DL_APRS_F_DIGI: c.digi = (uint8_t)val; break;
 	case DL_APRS_F_TO_IS: c.to_is = val != 0; break;
 	case DL_APRS_F_MUTE: c.mute = val != 0; break;
+	case DL_APRS_F_SYMBOL: {
+		// table character in the low byte, code character in the next; the engine takes the code only in '!'-'~'
+		char table = (char)(val & 0xFFu);
+		char code = (char)((val >> 8) & 0xFFu);
+		bool table_ok = table == '/' || table == '\\' || (table >= '0' && table <= '9') ||
+				(table >= 'A' && table <= 'Z');
+
+		if (val > 0xFFFFu || !table_ok || code < '!' || code > '~') {
+			return DL_ST_BAD_ARG;
+		}
+		c.sym_table = table;
+		c.sym_code = code;
+		break;
+	}
 	case DL_APRS_F_POWER:
 		if (val > board.power_count) {
 			return DL_ST_BAD_ARG;
