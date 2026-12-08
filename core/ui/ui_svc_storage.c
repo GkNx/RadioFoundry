@@ -57,6 +57,9 @@
 #include "nxdn/nxdn_codeplug.h"
 #include "radio/radio_nxdn.h"
 #endif
+#if CONFIG_YSF
+#include "ysf/ysf_codeplug.h"
+#endif
 #if CONFIG_KEY_ASSIGN
 #include "input/input.h"
 #include "input/input_engine.h"
@@ -792,7 +795,7 @@ static struct {
 	};
 	uint32_t id;		// the talk target's, or the radio's own DMR ID
 	bool private_call;
-#if CONFIG_P25 || CONFIG_NXDN
+#if CONFIG_AIR
 	bool air_set;		// write_channel_job: air is the channel's block
 	ui_air_conv_t air;
 #endif
@@ -1245,7 +1248,7 @@ bool ui_svc_save_channel(void)
 	return take_channel() && cp_post(save_channel_job);
 }
 
-#if CONFIG_P25 || CONFIG_NXDN
+#if CONFIG_AIR
 // The channel editor's P25 or NXDN channel with its block: a plain one in that mode becomes a stored one as in
 // air_save_now; one of the kind is written with the block over its tag's, the rest of the tag kept. A copy (from: the
 // source, another number) takes the source's tag first, so it keeps the same; where that fails its tag is new. False
@@ -1260,7 +1263,8 @@ static bool air_conv_save(uint16_t number, uint16_t from, const channel_t *ch, c
 #if CONFIG_NXDN
 	nxdn = plain ? ch->mode == RADIO_MODE_NXDN : ch->kind == CODEPLUG_KIND_NXDN;
 #endif
-	if (!p25 && !nxdn)
+	bool ysf = CONFIG_YSF && !plain && ch->kind == CODEPLUG_KIND_YSF;
+	if (!p25 && !nxdn && !ysf)
 		return false;
 	if (!plain && from != 0 && from != number && codeplug_set_channel(number, ch))
 		(void)codeplug_tag_copy(from, number, ch);
@@ -1271,6 +1275,10 @@ static bool air_conv_save(uint16_t number, uint16_t from, const channel_t *ch, c
 #if CONFIG_NXDN
 	if (nxdn)
 		*ok = plain ? nxdn_save_now(number, ch, &conv->nxdn) : nxdn_conv_save(number, ch, &conv->nxdn);
+#endif
+#if CONFIG_YSF
+	if (ysf)
+		*ok = ysf_conv_save(number, ch, &conv->ysf);
 #endif
 	return true;
 }
@@ -1287,7 +1295,7 @@ static void write_channel_job(void *ctx)
 	bool ok = false;
 	uint16_t from = (uint16_t)job.id;
 	bool done = false;
-#if CONFIG_P25 || CONFIG_NXDN
+#if CONFIG_AIR
 	done = job.air_set && air_conv_save(job.channel, from, &job.now, &job.air, &ok);
 #endif
 	if (!done && !air_save_now(job.channel, &job.now, &ok))
@@ -1318,7 +1326,7 @@ static bool write_channel_post(uint16_t number, const channel_t *ch, uint16_t fr
 	job.temp = !ui_svc_view.vfo && ui_svc_view.channel_number == number && ui_svc_view.temporary;	// here: drop the temporary changes after it
 	job.now = *ch;
 	job.id = from;
-#if CONFIG_P25 || CONFIG_NXDN
+#if CONFIG_AIR
 	job.air_set = conv != NULL;	// before the post: the job may run at once on its own task
 	if (conv != NULL)
 		job.air = *(const ui_air_conv_t *)conv;
@@ -1333,7 +1341,7 @@ bool ui_svc_write_channel(uint16_t number, const channel_t *ch, uint16_t from)
 	return write_channel_post(number, ch, from, NULL);
 }
 
-#if CONFIG_P25 || CONFIG_NXDN
+#if CONFIG_AIR
 bool ui_svc_write_channel_air(uint16_t number, const channel_t *ch, uint16_t from, const ui_air_conv_t *conv)
 {
 	return write_channel_post(number, ch, from, conv);

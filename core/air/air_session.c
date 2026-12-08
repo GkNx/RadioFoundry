@@ -26,6 +26,20 @@ static void fill(air_session_t *s)
 		try_finish(s);
 		return;
 	}
+	while (s->preamble_left) {
+		uint16_t n = air_session_tx_space(s);
+		uint8_t pattern[16];
+		if (n == 0)
+			return;
+		if (n > sizeof pattern * 4)
+			n = sizeof pattern * 4;
+		if (n > s->preamble_left)
+			n = s->preamble_left;
+		memset(pattern, s->preamble_byte, sizeof pattern);
+		if (!air_session_tx(s, pattern, 0, n))
+			return;
+		s->preamble_left -= n;
+	}
 	if (s->ops.tx_fill)
 		s->ops.tx_fill(s->ctx);
 }
@@ -38,7 +52,10 @@ static void on_event(const air_event_t *ev, void *ctx)
 	case AIR_EV_RX:
 		s->stats.rx_chunks++;
 		s->stats.rx_syms += ev->chunk->nsyms;
-		air_framer_rx(&s->fr, ev->chunk);
+		if (s->ops.rx_chunk)
+			s->ops.rx_chunk(ev->chunk, s->ctx);
+		else
+			air_framer_rx(&s->fr, ev->chunk);
 		break;
 	case AIR_EV_TX_STARTED:
 		s->stats.tx_chunks_started++;
@@ -127,6 +144,14 @@ bool air_session_tx_prime(air_session_t *s)
 	return s->air->tx_space() < s->air->tx_queue_depth;
 }
 
+void air_session_tx_preamble(air_session_t *s, uint8_t dibits, uint16_t ms)
+{
+	if (s->tx == AIR_TX_IDLE && s->air) {
+		s->preamble_left = (uint16_t)(((uint32_t)s->fr.mode->profile.sym_rate * ms / 1000u) & ~3u);
+		s->preamble_byte = dibits;
+	}
+}
+
 bool air_session_tx_go(air_session_t *s)
 {
 	if (!s->air || s->tx != AIR_TX_PRIMING)
@@ -158,8 +183,10 @@ air_tx_state_t air_session_tx_state(const air_session_t *s)
 
 void air_session_tx_clear(air_session_t *s)
 {
-	if (s->tx == AIR_TX_DONE)
+	if (s->tx == AIR_TX_DONE) {
+		s->preamble_left = 0;
 		s->tx = AIR_TX_IDLE;
+	}
 }
 
 uint16_t air_session_tx_space(const air_session_t *s)

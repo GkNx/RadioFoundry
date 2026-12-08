@@ -802,9 +802,11 @@ codec in an emulator on a computer.
 | Channel knob | Channel knob |
 | **PTT** | **PTT** (on the hand microphone) |
 
-The hand microphone's keypad gives digits, **\*** (**Quick**) and **#** (**Context**). Its A/B key switches between
-the channel and the VFO, and holding it copies the channel to the VFO. The roles of A-D and A/B are a proposal, and
-the keypad's levels haven't been measured on a radio.
+The hand microphone's keypad gives digits, **\*** (**Quick**) and **#** (**Context**). Its **A** key (marked VFO) switches
+between the channel and the VFO, and holding it copies the channel to the VFO. Its A/B key switches A / B in dual watch (with dual watch off it says so and does nothing), and holding it turns dual
+watch on or off. **B** is **Back** (hold for Home), **C** (marked Menu) is **OK**: it opens the menu on Home, picks in the lists and
+tunes a typed frequency, since the mic has no Enter. **D** is **Talk target**. The roles of A-D and A/B are a proposal, and the keypad's
+levels haven't been measured on a radio.
 
 ### MD-9600 bands and power levels
 

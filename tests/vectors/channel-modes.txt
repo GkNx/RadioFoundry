@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 The RadioFoundry Authors
-# Test vectors of docs/spec/channel-modes.md, p25-codeplug.md and nxdn-codeplug.md, read by the host tests (C) and the Codeplug
+# Test vectors of docs/spec/channel-modes.md, p25-codeplug.md, nxdn-codeplug.md and ysf-codeplug.md, read by the host tests (C) and the Codeplug
 # Editor's tests (JS). One vector a line, fields split on spaces; "-" is no bytes; numbers are hex without 0x.
 #
 # check <name check> <name: the rest of the line>
@@ -96,3 +96,30 @@ nxdnunit 3930 3E8 3039
 nxdnunit EFFF 3E8 FFEF
 nxdnunit F0FF 3E8 3E8
 nxdnunit 30 3E8 3E8
+
+#
+# ysfconv <block> <data type> <narrow 0|1> <RX DG-ID> <TX DG-ID> <destination>: decoding a YSF channel's block
+ysfconv - 0 0 0 0 ALL
+ysfconv 00000020202020202020202020 0 0 0 0 ALL
+ysfconv 010000414C4C20202020202020 1 0 0 0 ALL
+ysfconv 067F8558453141525320202020 2 1 7F 5 XE1ARS
+ysfconv 030A0043512020202020202020 3 0 A A CQ
+ysfconv 00FF00414C4C20202020202020 0 0 0 0 ALL
+ysfconv 02 2 0 0 0 ALL
+ysfconv 000A80584531 0 0 A 0 XE1
+ysfconv 0400FF414C4C20202020202020 0 1 0 7F ALL
+ysfconv 00000000FF2020202020202020 0 0 0 0 ALL
+#
+# ysfenc <data type> <narrow> <RX DG-ID> <TX DG-ID> <destination> <block>: encoding
+ysfenc 0 0 0 0 ALL 000000414C4C20202020202020
+ysfenc 1 0 0 0 ALL 010000414C4C20202020202020
+ysfenc 2 1 7F 5 XE1ARS 067F8558453141525320202020
+ysfenc 3 0 A A CQ 030A0043512020202020202020
+ysfenc 0 1 0 7F ALL 0400FF414C4C20202020202020
+ysfenc 0 0 A 0 XE1 000A8058453120202020202020
+#
+# ysfident <record> <source> <downlink> <uplink>: decoding the radio-wide YSF identity record ("-" is empty)
+ysfident - - - -
+ysfident 000000000000000000000000000000000000000000000000000000000000  - - -
+ysfident 202020202020202020202020202020202020202020202020202020202020 - - -
+ysfident 584531415253202020205845314152532020202020202020202020202020 XE1ARS XE1ARS -

@@ -5650,6 +5650,16 @@ msgid "{Copy to VFO|To VFO}"
 msgstr "{复制到 VFO|到 VFO}"
 
 #: core/ui/ui_screens.c
+msgctxt "QUICK_LABEL_DGID_RX"
+msgid "{RX DG-ID|RX DG}"
+msgstr ""
+
+#: core/ui/ui_screens.c
+msgctxt "QUICK_LABEL_DGID_TX"
+msgid "{TX DG-ID|TX DG}"
+msgstr ""
+
+#: core/ui/ui_screens.c
 msgctxt "QUICK_LABEL_TX_FREQ"
 msgid "{TX freq|TXFreq}"
 msgstr "{发射频率|发频}"

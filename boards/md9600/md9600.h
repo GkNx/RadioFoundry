@@ -121,6 +121,8 @@ enum { MD9600_DISC_APRS = 1u << 0, MD9600_DISC_STREAM = 1u << 1 };
 void md9600_disc_start(uint8_t user);
 void md9600_disc_stop(uint8_t user);
 bool md9600_disc_running(void);
+// The debug link's CHIP_REG (board.chip_reg): chip 1 the HR_C6000, pages 1 (aux) and 4 (configuration)
+bool md9600_chip_reg(uint8_t chip, uint8_t page, uint8_t reg, uint32_t *val, bool write);
 uint32_t md9600_disc_head(void);		// samples written since power-up (wraps)
 const volatile int16_t *md9600_disc_ring(void);	// sample k is at [k % MD9600_DISC_RING]
 

@@ -1382,6 +1382,12 @@ static void quick_change(uint8_t kind, int8_t dir)
 		ui_st.cc_edit = (uint8_t)(c < 0 ? 15 : c > 15 ? 0 : c);
 		break;
 	}
+	case QT_DGID_RX:
+	case QT_DGID_TX: {
+		int c = ui_st.dgid_edit + dir;
+		ui_st.dgid_edit = (uint8_t)(c < 0 ? 99 : c > 99 ? 0 : c);
+		break;
+	}
 	case QT_BRIGHTNESS: {
 		int b = ui_st.brightness + dir * 10;
 		ui_st.brightness = (uint8_t)(b < 10 ? 10 : b > 100 ? 100 : b);
@@ -1400,6 +1406,11 @@ static void quick_close_editor(void)
 		return;		// the editor stays open on what was typed
 	if (kind == QT_CC && ui_st.quick_edit && !ui_svc_dmr_color_code(ui_st.cc_edit))
 		ui_toast(TR(WHY_COLOR_CODE_NOT_IN_BUILD, "Color code: not in this build"));
+#if CONFIG_YSF
+	if ((kind == QT_DGID_RX || kind == QT_DGID_TX) && ui_st.quick_edit)
+		radio_req_ysf_dgid(kind == QT_DGID_RX ? ui_st.dgid_edit : view->ysf.rx_dgid,
+				   kind == QT_DGID_TX ? ui_st.dgid_edit : view->ysf.tx_dgid);
+#endif
 	if (kind == QT_BRIGHTNESS)
 		ui_svc_setting_set(UI_SET_BRIGHTNESS, ui_st.brightness);
 	ui_st.quick_edit = false;
@@ -1407,6 +1418,12 @@ static void quick_close_editor(void)
 
 static void quick_unavailable(uint8_t kind)
 {
+#if CONFIG_DSTAR
+	if (kind == QT_BANDWIDTH && view->ch.mode == RADIO_MODE_DSTAR) {
+		ui_toast(TR(QUICK_WHY_DSTAR_WIDTH_FIXED, "D-STAR bandwidth is fixed"));
+		return;
+	}
+#endif
 	switch (kind) {
 	case QT_TONE:
 	case QT_BANDWIDTH:
@@ -1563,6 +1580,16 @@ static void quick_activate(int tile)
 	case QT_HEAR_ALL:
 		quick_monitor(kind);
 		break;
+#endif
+#if CONFIG_YSF
+	case QT_DGID_RX:
+	case QT_DGID_TX:
+		ui_st.dgid_edit = kind == QT_DGID_RX ? view->ysf.rx_dgid : view->ysf.tx_dgid;
+		ui_st.dgid_typed = false;
+		ui_st.quick_edit = true;
+		break;
+#endif
+#if CONFIG_DMR
 	case QT_PRIVACY:
 		if (ui_svc_privacy(!ui_st.privacy)) {
 			ui_st.privacy = !ui_st.privacy;
@@ -1630,6 +1657,10 @@ bool ui_quick_key(const input_event_t *ev)
 		} else if (ui_st.quick_edit && kind == QT_CC) {
 			int c = ui_st.cc_edit * 10 + d;
 			ui_st.cc_edit = (uint8_t)(ui_st.cc_edit < 2 && c <= 15 && ui_st.cc_edit != 0 ? c : d);
+		} else if (ui_st.quick_edit && (kind == QT_DGID_RX || kind == QT_DGID_TX)) {
+			int c = ui_st.dgid_edit * 10 + d;
+			ui_st.dgid_edit = (uint8_t)(ui_st.dgid_typed && c <= 99 ? c : d);
+			ui_st.dgid_typed = true;
 		} else if (ui_st.quick_edit && kind == QT_BRIGHTNESS) {
 			ui_st.brightness = (uint8_t)(d == 0 ? 100 : d * 10);
 			quick_close_editor();

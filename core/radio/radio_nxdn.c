@@ -428,7 +428,7 @@ static void nxdn_tx_clear(void)
 
 const radio_air_ops_t radio_nxdn_air = {
 	radio_nxdn_running, nxdn_no_tx, nxdn_tx_prepare, nxdn_tx_go, nxdn_tx_stop, nxdn_tx_abort, nxdn_tx_state,
-	nxdn_tx_clear,
+	nxdn_tx_clear, NULL,
 };
 
 void radio_nxdn_stats(radio_nxdn_stats_t *out)

@@ -287,6 +287,12 @@ FXP_INLINE int32_t fxp_mulhr(int32_t a, int32_t b) { return fxp_mulhr_c(a, b); }
 #endif
 #endif
 
+// a * b >> 15 for a Q15 coefficient b (the D-STAR MBE encoder's)
+FXP_INLINE int32_t fxp_mul_q15(int32_t a, int16_t b)
+{
+	return fxp_mulshr(a, b, 15);
+}
+
 // (x * c) >> s for a 16-bit c, 0 <= s <= 16: two products where the core has no wide multiply, else fxp_mulshr (one
 // instruction on Arm and with HI/LO)
 #if FXP_HALVES

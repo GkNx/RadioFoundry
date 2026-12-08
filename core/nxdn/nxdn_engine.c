@@ -168,7 +168,7 @@ static void tx_fill(void *ctx)
 	}
 }
 
-static const air_session_ops_t ops = { tx_fill, NULL };
+static const air_session_ops_t ops = { tx_fill, NULL, NULL };
 
 bool nxdn_engine_begin(nxdn_engine_t *e, const hal_air_t *air, const nxdn_engine_cfg_t *cfg,
 		       const nxdn_engine_hooks_t *hooks, void *ctx)

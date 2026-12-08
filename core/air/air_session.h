@@ -31,6 +31,8 @@ typedef struct {
 	void (*tx_fill)(void *ctx);
 	// The transmission has left the air (provider's task). May be NULL: the owner polls air_session_tx_state
 	void (*tx_done)(void *ctx);
+	// Optional packet deframer for variable-length binary streams. Runs in the provider task.
+	void (*rx_chunk)(const air_chunk_t *chunk, void *ctx);
 } air_session_ops_t;
 
 typedef struct {
@@ -51,6 +53,8 @@ typedef struct {
 	volatile bool finish;		// air_session_tx_finish was called ...
 	volatile bool finished;		// ... and the last chunk is in the provider's queue (it may have had to wait for room)
 	air_session_stats_t stats;
+	uint16_t preamble_left;		// optional repeated pattern before the first protocol frame
+	uint8_t preamble_byte;
 } air_session_t;
 
 // What the provider gives the mode (AIR_FIT_xxx), 0 without a provider or a fit
@@ -74,6 +78,8 @@ void air_session_tx_abort(air_session_t *s);
 air_tx_state_t air_session_tx_state(const air_session_t *s);
 // After AIR_TX_DONE and hal_radio_t.tx_off: back to AIR_TX_IDLE
 void air_session_tx_clear(air_session_t *s);
+// Before air_session_tx_prime: a repeated pattern of dibits (a bit-sync run) of ms milliseconds ahead of the first frame
+void air_session_tx_preamble(air_session_t *s, uint8_t dibits, uint16_t ms);
 
 // Inside tx_fill: symbols the provider's queue takes now; queue n dibits from symbol `first` of syms (false, none
 // taken, when they don't fit); the symbols queued but not yet on air (whole chunks); the last symbol is in

@@ -163,7 +163,7 @@ static void tx_fill(void *ctx)
 	}
 }
 
-static const air_session_ops_t ops = { tx_fill, NULL };
+static const air_session_ops_t ops = { tx_fill, NULL, NULL };
 
 bool p25_engine_begin(p25_engine_t *e, const hal_air_t *air, const p25_engine_cfg_t *cfg, const p25_engine_hooks_t *hooks,
 		      void *ctx)

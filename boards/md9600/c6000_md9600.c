@@ -380,7 +380,10 @@ static void stream_block(const int16_t *mic, int16_t *spk, void *ctx)
 				fm_block[i] = (int16_t)(v > 32767 ? 32767 : v < -32768 ? -32768 : v);
 			}
 		}
-		mic = fm_block;
+		// An air transmission has the chip out of FM (no copy): the vocoder takes the real microphone then
+		if (stm32_hrc_copy_chip() != NULL) {
+			mic = fm_block;
+		}
 	}
 	stream_cb(mic, spk, stream_ctx);
 }
@@ -537,7 +540,9 @@ void md9600_c6000_diag(md9600_c6000_diag_t *d)
 #if CONFIG_DMR
 // Clock idle high, as on the other HR_C6000 radios (unverified here)
 // The prompt FIFO: speaker PCM while the FM copy holds the chip (NXDN)
-static const stm32_i2s_pcm_cfg_t i2s_cfg = { .ckpol = true, .prompt_fifo = true };
+// The FIFO route plays the digital modes quieter than the I2S one (a YSF call needed the volume at its maximum, DMR did
+// not; the size of the difference is not measured): a first guess of a gain of 4 on those blocks
+static const stm32_i2s_pcm_cfg_t i2s_cfg = { .ckpol = true, .prompt_fifo = true, .prompt_gain_q8 = 1024 };
 
 #if MD9600_FM_RX_TAP
 static bool audio_start(audio_block_cb_t cb, void *ctx)
@@ -718,4 +723,18 @@ const hal_audio_tap_t md9600_audio_tap = {
 	.pin_pwm = probe_pin_pwm,
 #endif
 };
+#endif
+
+#if CONFIG_DMR
+// The debug link's CHIP_REG (board.chip_reg): chip 1 is the HR_C6000, pages HRC_PAGE_AUX and HRC_PAGE_SYS
+bool md9600_chip_reg(uint8_t chip, uint8_t page, uint8_t reg, uint32_t *val, bool write)
+{
+	if (chip != 1 || (page != HRC_PAGE_AUX && page != HRC_PAGE_SYS) || (write && *val > 0xFFu)) {
+		return false;
+	}
+	uint8_t v = (uint8_t)*val;
+	bool ok = (!write || hrc_write(&modem, page, reg, v)) && hrc_read(&modem, page, reg, &v);
+	*val = v;
+	return ok;
+}
 #endif

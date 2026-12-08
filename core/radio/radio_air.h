@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
-// The transmit side of an air-framed digital mode's radio core (P25, NXDN: radio_p25.h, radio_nxdn.h), as radio_sm.c
-// drives it: one way to key, time, end and refuse a transmission for every such mode (docs/spec/air-interface.md 6).
-// Each mode's module fills one table; radio_sm.c picks the table of the mode that runs.
+// The transmit side of an air-framed digital mode's radio core (P25, NXDN, YSF: radio_p25.h, radio_nxdn.h,
+// radio_ysf.h), as radio_sm.c drives it: one way to key, time, end and refuse a transmission for every such mode
+// (docs/spec/air-interface.md 6). Each mode's module fills one table; radio_sm.c picks the table of the mode that runs.
 #ifndef RADIO_AIR_H
 #define RADIO_AIR_H
 
@@ -20,6 +20,9 @@ typedef struct {
 	void (*tx_abort)(void);
 	uint8_t (*tx_state)(void);	// air_tx_state_t
 	void (*tx_clear)(void);		// after AIR_TX_DONE and hal_radio_t.tx_off()
+	// Optional (NULL: never): why the mode can't transmit now (a tx_deny_t, TXDENY_NONE: it can). Asked before keying
+	// and while transmitting: a reason refuses PTT, or cuts the transmission as the time-out does, and is shown
+	uint8_t (*tx_fault)(void);
 } radio_air_ops_t;
 
 #endif

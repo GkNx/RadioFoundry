@@ -40,8 +40,8 @@ static const board_power_band_t power_bands[] = {
 // docs/ux/information-architecture.md 7.4 on the front panel (hardware-md9600.md 9.1): Enter and Back, P1 / P2 as
 // QUICK / CONTEXT, Up / Down, P3 monitor, P4 talk target, the orange key a user key. The encoder sends ENC_STEP. The
 // power key isn't in the map: power_md9600.c watches it. The hand mic's keypad (9.3): digits, * and # as QUICK and
-// CONTEXT, its up / down as the panel's, A and B user keys, C monitor, D talk target, A/B between channel and VFO (the
-// roles of A-D and A/B are a proposal, unverified)
+// CONTEXT, its up / down as the panel's, A VFO, B Back (the mic has no Esc), C is the mic's Menu key (OK: opens the menu on Home,
+// picks in the lists; the mic has no Enter), D talk target, A/B dual watch A / B (the roles of A-D and A/B are a proposal, unverified)
 static const keymap_entry_t keymap[] = {
 	{ KEY_ENTER, ACT_SELECT, ACT_SELECT, false, false, 0 },
 	{ KEY_BACK, ACT_BACK, ACT_BACK, false, false, 0 },
@@ -67,11 +67,11 @@ static const keymap_entry_t keymap[] = {
 	{ KEY_MIC_HASH, ACT_CONTEXT, ACT_CONTEXT, false, false, '#' },
 	{ KEY_MIC_UP, ACT_NAV_UP, ACT_NAV_UP, false, true, 0 },
 	{ KEY_MIC_DOWN, ACT_NAV_DOWN, ACT_NAV_DOWN, false, true, 0 },
-	{ KEY_MIC_A, ACT_USER_1, ACT_USER_1, false, false, 'A' },
-	{ KEY_MIC_B, ACT_USER_4, ACT_USER_4, false, false, 'B' },
-	{ KEY_MIC_C, ACT_MONITOR, ACT_MONITOR, true, false, 'C' },
+	{ KEY_MIC_A, ACT_VFO_TOGGLE, ACT_COPY_VFO, false, false, 'A' },
+	{ KEY_MIC_B, ACT_BACK, ACT_BACK, false, false, 'B' },
+	{ KEY_MIC_C, ACT_SELECT, ACT_SELECT, false, false, 'C' },
 	{ KEY_MIC_D, ACT_TALK_TARGET, ACT_TALK_TARGET, false, false, 'D' },
-	{ KEY_MIC_AB, ACT_VFO_TOGGLE, ACT_COPY_VFO, false, false, 0 },
+	{ KEY_MIC_AB, ACT_AB, ACT_DUAL_WATCH, false, false, 0 },
 };
 
 // Reassignable in Settings > Keys and the codeplug (core/input/keyassign.h): P3, P4, the orange key
@@ -140,6 +140,7 @@ const board_t board = {
 #endif
 #if CONFIG_DMR
 	.dmr = &stm32_hrc_dmr,
+	.chip_reg = md9600_chip_reg,
 #if CONFIG_AIR
 	.air = &stm32_hrc_air,	// the HR_C6000 physical layer mode (hrc6000_air.c)
 	.baseband = &stm32_hrc_baseband,	// its FM copy (hrc6000_air.c), the soft modem's input

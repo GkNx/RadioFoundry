@@ -111,10 +111,10 @@
 #define RADIO_SCAN_DMR_CARRIER_MS 150	// DMR: a carrier this recent still counts (direct mode: 30 ms on air in 60)
 #define RADIO_SCAN_DMR_SYNC_AGE_MS 400	// DMR: bursts this recent are sync (a superframe and a slot)
 #ifndef RADIO_SCAN_AIR_PROBE_MS
-#define RADIO_SCAN_AIR_PROBE_MS	700	// P25, NXDN: a carrier, waiting for a call of the channel's NAC or RAN (the engine
+#define RADIO_SCAN_AIR_PROBE_MS	700	// P25, NXDN, YSF: a carrier, waiting for a call of the channel's NAC, RAN or DG-ID (the engine
 					// starts at the retune; a P25 voice frame and its NID come every 180 ms)
 #endif
-#define RADIO_SCAN_AIR_SYNC_MS	1500	// P25, NXDN: such a call heard, waiting for the field its squelch needs (a P25
+#define RADIO_SCAN_AIR_SYNC_MS	1500	// P25, NXDN, YSF: such a call heard, waiting for the field its squelch needs (a P25
 					// late entry's link control comes every 360 ms, an NXDN VCALL in each SACCH superframe)
 // Dual watch with a second receiver (board.rx2): how often its settings go again (the link drops repeats), how long
 // it may take to say it is on them, and how long after a failure to try it again (meanwhile the main receiver alternates)
@@ -211,6 +211,8 @@ typedef enum {
 	RREQ_AIR_BENCH,		// the air interface bench (CONFIG_AIR_RAW): arg 1 take the modem, 0 give it back
 	RREQ_AIR_TX,		// ... arg 1 key (arg2: the longest time in ms), 0 unkey
 	RREQ_NXDN_SET,		// radio_task.c: the pending NXDN settings were copied (radio_nxdn_set_settings); applied here
+	RREQ_YSF_SET,		// radio_task.c: the pending YSF settings were copied (radio_ysf_set_settings); applied here
+	RREQ_YSF_DGID,		// the quick tiles' DG-IDs for now: arg RX DG-ID | TX DG-ID << 8 (radio_req_ysf_dgid)
 	RREQ_SPLIT,		// arg: RADIO_SPLIT_*
 #if CONFIG_RADIO_DETOUR
 	RREQ_DETOUR,		// a detour: arg RADIO_DETOUR_MARK (arg2: backstop ms) or _RETURN
@@ -300,6 +302,9 @@ typedef struct {
 #endif
 #if CONFIG_NXDN
 	radio_nxdn_settings_t nxdn;
+#endif
+#if CONFIG_YSF
+	radio_ysf_settings_t ysf;
 #endif
 } radio_detour_home_t;
 #endif

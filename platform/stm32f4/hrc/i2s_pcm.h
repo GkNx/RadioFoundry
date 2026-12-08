@@ -27,6 +27,10 @@ typedef struct {
 	// line out (the FM copy, stm32_hrc_copy_chip, or FM receive, stm32_i2s_pcm_fm_chip), the speaker blocks go there
 	// too (i2s_pcm.c). CONFIG_AIR or CONFIG_BEEP builds
 	bool prompt_fifo;
+	// Optional: gain of the speaker blocks on the prompt FIFO while the FM copy holds the chip (digital voice of the
+	// air modes), in 1/256 (0: unity). The FIFO reaches the line out quieter than the I2S route does on some boards;
+	// the samples saturate. Beeps in FM receive are left as they are
+	uint16_t prompt_gain_q8;
 } stm32_i2s_pcm_cfg_t;
 
 typedef struct {

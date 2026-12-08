@@ -23,6 +23,8 @@
 #include "fuzz.h"
 #include "ui/ui_svc_aprs.h"
 #include "ui/ui_svc.h"
+#include "debuglink/debuglink.h"
+#include "debuglink/debuglink_proto.h"
 
 static int failures;
 static int checks;
@@ -1602,6 +1604,40 @@ static void test_dmr_dst(void)
 
 // The configuration kept in the settings (settings_t aprs_*): back exactly after a reload, and a stored record with
 // values out of range (another firmware's, a damaged one) loads field by field with the defaults for the bad ones
+// The debug link's symbol field (DL_APRS_F_SYMBOL): table in the low byte, code in the next; a bad table or code is
+// refused and leaves the symbol as it was
+static uint8_t set_symbol(uint32_t val)
+{
+	uint8_t req[6] = { DL_APRS_OP_SET, DL_APRS_F_SYMBOL, (uint8_t)val, (uint8_t)(val >> 8), (uint8_t)(val >> 16),
+			   (uint8_t)(val >> 24) };
+	uint8_t out[64];
+
+	debuglink_cmd_aprs(req, sizeof req, out, sizeof out);
+	return out[0];
+}
+
+static void test_symbol_set(void)
+{
+	aprs_cfg_t c;
+
+	reset();
+	CHECK(set_symbol('/' | ('>' << 8)) == DL_ST_OK);
+	aprs_get_cfg(&c);
+	CHECK(c.sym_table == '/' && c.sym_code == '>');
+	CHECK(set_symbol('\\' | ('k' << 8)) == DL_ST_OK);
+	aprs_get_cfg(&c);
+	CHECK(c.sym_table == '\\' && c.sym_code == 'k');
+	CHECK(set_symbol('A' | ('#' << 8)) == DL_ST_OK);	// an overlay table character
+	aprs_get_cfg(&c);
+	CHECK(c.sym_table == 'A' && c.sym_code == '#');
+	CHECK(set_symbol('!' | ('>' << 8)) == DL_ST_BAD_ARG);	// not a table
+	CHECK(set_symbol('/' | (' ' << 8)) == DL_ST_BAD_ARG);	// code below '!'
+	CHECK(set_symbol('/' | (0x7F << 8)) == DL_ST_BAD_ARG);	// code above '~'
+	CHECK(set_symbol('/' | ('>' << 8) | 0x10000u) == DL_ST_BAD_ARG);
+	aprs_get_cfg(&c);
+	CHECK(c.sym_table == 'A' && c.sym_code == '#');
+}
+
 static void test_cfg_store(void)
 {
 	reset();
@@ -2484,6 +2520,7 @@ int main(void)
 	test_gps_setting();
 	test_gps_status();
 	test_cfg_store();
+	test_symbol_set();
 	test_dmr_dst();
 	test_codeplug_path();
 	test_codeplug_ssid();

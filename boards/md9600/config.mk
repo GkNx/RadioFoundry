@@ -62,6 +62,10 @@ BOARD_REQUIRED := FM
 # enabled, so only the maximal build turns it off; the default build keeps it on.
 MAXIMAL_SKIP := NET_PPP LANG_ES LANG_IT LANG_FR LANG_ZH
 MAXIMAL_VARS := CONFIG_SATELLITE_TLE=n
+# No single frequency repeater support: the room goes to D-STAR (the owner's choice, 2026-12-07; about 12 KB)
+CONFIG_SFR ?= n
+# D-STAR DV (core/dstar), taken from the DM32 port; the room comes from leaving SFR out
+CONFIG_DSTAR ?= y
 # English only (the owner's choice, 2026-11-03)
 CONFIG_LANG_ES ?= n
 # The maximal configuration leaves the other languages and their fonts (about 110 KB) out of its flash check.

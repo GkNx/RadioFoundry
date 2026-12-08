@@ -5648,6 +5648,16 @@ msgid "{Copy to VFO|To VFO}"
 msgstr "{Copia su VFO|Su VFO}"
 
 #: core/ui/ui_screens.c
+msgctxt "QUICK_LABEL_DGID_RX"
+msgid "{RX DG-ID|RX DG}"
+msgstr ""
+
+#: core/ui/ui_screens.c
+msgctxt "QUICK_LABEL_DGID_TX"
+msgid "{TX DG-ID|TX DG}"
+msgstr ""
+
+#: core/ui/ui_screens.c
 msgctxt "QUICK_LABEL_TX_FREQ"
 msgid "{TX freq|TXFreq}"
 msgstr "{Freq. TX|FreqTX}"

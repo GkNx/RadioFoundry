@@ -302,6 +302,24 @@ static hrc_t *fifo_mode_chip(void)
 
 // Waits for FIFO_PRIME in the ring before the first write, so the FIFO starts with 40 ms in hand (20 ms left a few gaps a
 // call); after that a chunk the ring hasn't got is a gap (silence written)
+
+// Gain on loud speech must not clip hard (a clipped peak crackles): linear up to the knee, then a hyperbolic curve that
+// meets the line with the same slope and approaches full scale without reaching it
+#define PROMPT_KNEE 16384
+static int16_t prompt_soft_limit(int32_t v)
+{
+	int32_t a = v < 0 ? -v : v;
+	if (a > PROMPT_KNEE) {
+		int32_t room = 32767 - PROMPT_KNEE;
+		int32_t over = a - PROMPT_KNEE;
+		if (over > 1 << 20) {
+			over = 1 << 20;	// keeps over * room inside 32 bits
+		}
+		a = PROMPT_KNEE + (int32_t)(((int64_t)over * room) / (over + room));
+	}
+	return (int16_t)(v < 0 ? -a : a);
+}
+
 static void feeder_task(void *arg)
 {
 	(void)arg;
@@ -322,6 +340,11 @@ static void feeder_task(void *arg)
 				     && hrc_prompt_room(chip); n++) {
 			if (!pcm_ring_pop(ring, buf)) {
 				fifo_gaps++;
+			}
+			if (cfg != NULL && cfg->prompt_gain_q8 != 0 && cfg->prompt_gain_q8 != 256u && chip == stm32_hrc_copy_chip()) {
+				for (unsigned i = 0; i < PCM_RING_CHUNK; i++) {
+					buf[i] = prompt_soft_limit(((int32_t)buf[i] * (int32_t)cfg->prompt_gain_q8) / 256);
+				}
 			}
 			(void)hrc_prompt_write(chip, buf);
 			fifo_chunks++;

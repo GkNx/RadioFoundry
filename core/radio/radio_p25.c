@@ -902,7 +902,7 @@ void radio_p25_tx_clear(void)
 
 const radio_air_ops_t radio_p25_air = {
 	radio_p25_running, p25_no_tx, radio_p25_tx_prepare, radio_p25_tx_go, radio_p25_tx_stop, radio_p25_tx_abort,
-	radio_p25_tx_state, radio_p25_tx_clear,
+	radio_p25_tx_state, radio_p25_tx_clear, NULL,
 };
 
 #ifndef HAL_VOCODER_LEND_BYTES
