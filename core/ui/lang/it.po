@@ -478,6 +478,11 @@ msgid "Color code: not in this build"
 msgstr "Color code: non in questa build"
 
 #: core/ui/ui_app.c
+msgctxt "QUICK_WHY_DSTAR_WIDTH_FIXED"
+msgid "D-STAR bandwidth is fixed"
+msgstr ""
+
+#: core/ui/ui_app.c
 msgctxt "QUICK_WHY_FM_ONLY_DMR_CHANNEL"
 msgid "FM only: this is a DMR channel"
 msgstr "Solo FM: questo è un canale DMR"
@@ -877,7 +882,7 @@ msgctxt "WHY_APRS_NOT_IN_BUILD"
 msgid "APRS: not in this build"
 msgstr "APRS: non in questa build"
 
-#: core/ui/ui_aprs.c
+#: core/ui/ui_aprs.c core/ui/ui_screens.c
 msgctxt "APRS_BODY_NO_CALLSIGN"
 msgid "No callsign"
 msgstr "Nessun nominativo"
@@ -4973,6 +4978,11 @@ msgid "This mode: receive only"
 msgstr "Questo modo: solo RX"
 
 #: core/ui/ui_screens.c
+msgctxt "DENY_WHY_CPU"
+msgid "CPU too slow for voice"
+msgstr ""
+
+#: core/ui/ui_screens.c
 msgctxt "DENY_WHY_DATA_ENCRYPTED"
 msgid "Encrypted channels can't send text"
 msgstr "Niente testo su canali cifrati"
@@ -5091,6 +5101,11 @@ msgstr "Scegli un canale utente per parlare"
 msgctxt "DENY_FIX_END_BENCH_ON_PC"
 msgid "End the bench on the PC"
 msgstr "Termina il banco sul PC"
+
+#: core/ui/ui_screens.c
+msgctxt "DENY_FIX_CALLSIGN_RADIO_NAME"
+msgid "{Settings > My radio > Radio name|Set Radio name}"
+msgstr ""
 
 #: core/ui/ui_screens.c
 msgctxt "DENY_FIX_CHECK_SYSTEM"
@@ -5676,6 +5691,11 @@ msgstr "Tono RX"
 msgctxt "QUICK_VALUE_COPY"
 msgid "Copy"
 msgstr "Copia"
+
+#: core/ui/ui_screens.c
+msgctxt "QUICK_VALUE_FIXED_WIDTH"
+msgid "6.25k"
+msgstr ""
 
 #: core/ui/ui_screens.c
 msgctxt "QUICK_VALUE_ALL"

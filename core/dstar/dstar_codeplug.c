@@ -90,7 +90,7 @@ bool dstar_channel_route(uint16_t number, const channel_t *channel, dstar_header
 	if (n <= 0) {
 		memset(b, ' ', ROUTE_LEN);
 		// No stored route (the VFO): route through a hotspot named after the radio, RPT1 "<name> B", RPT2 "<name> G". A hotspot
-		// drops a DIRECT call after its header (measured on MD-9600 against a Pi-Star simplex hotspot); a channel with its own
+		// drops a DIRECT call after its header (measured against a simplex hotspot); a channel with its own
 		// route in the codeplug overrides this
 		char name[CODEPLUG_NAME_LEN + 1];
 		codeplug_radio_name(name);

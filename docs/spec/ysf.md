@@ -124,7 +124,7 @@ The initial communication frame (FN=0, FT=1) carries CSD3, 72 reserved bits,
 and two voice blocks. Normal communication frames carry five voice blocks.
 
 Set the channel's YSF data type to VW to use full-rate receive and transmit.
-On the DM-32UV the IMBE path borrows the AMBE vocoder's RAM for the duration
+Where the AMBE vocoder is shared, the IMBE path borrows the AMBE vocoder's RAM for the duration
 of the channel session. Select DN or V/D-1 for half-rate audio.
 
 ## 5. The engine

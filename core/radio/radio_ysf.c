@@ -237,7 +237,7 @@ static void voice_tx(bool on)
 }
 
 #if CONFIG_P25 && CONFIG_IMBE
-// VW and AMBE+2 are exclusive on the DM-32UV: the IMBE voice path borrows the AMBE vocoder's state memory.
+// VW and AMBE+2 are exclusive where the vocoder is shared: the IMBE voice path borrows the AMBE vocoder's state memory.
 static p25_voice_mem_t *vw_mem_get(void)
 {
 	size_t len = 0;

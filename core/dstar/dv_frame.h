@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (c) 2026 lyra XE1POC
-#ifndef DM32_DSTAR_DV_FRAME_H
-#define DM32_DSTAR_DV_FRAME_H
+#ifndef RFOUNDRY_DSTAR_DV_FRAME_H
+#define RFOUNDRY_DSTAR_DV_FRAME_H
 
 #include <stdbool.h>
 #include <stdint.h>
