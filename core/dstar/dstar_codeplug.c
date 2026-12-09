@@ -87,8 +87,21 @@ bool dstar_channel_route(uint16_t number, const channel_t *channel, dstar_header
 	int n = codeplug_tag_params(number, channel, b, ROUTE_LEN);
 	if ((n < 0 && number && channel->kind == CODEPLUG_KIND_DSTAR) || (n > 0 && n < ROUTE_LEN))
 		return false;
-	if (n <= 0)
+	if (n <= 0) {
 		memset(b, ' ', ROUTE_LEN);
+		// No stored route (the VFO): route through a hotspot named after the radio, RPT1 "<name> B", RPT2 "<name> G". A hotspot
+		// drops a DIRECT call after its header (measured on MD-9600 against a Pi-Star simplex hotspot); a channel with its own
+		// route in the codeplug overrides this
+		char name[CODEPLUG_NAME_LEN + 1];
+		codeplug_radio_name(name);
+		size_t len = strnlen(name, 7);
+		if (len) {
+			memcpy(b + CALL_LEN, name, len);
+			memcpy(b + 2 * CALL_LEN, name, len);
+			b[CALL_LEN + 7] = 'B';
+			b[2 * CALL_LEN + 7] = 'G';
+		}
+	}
 	const uint8_t *rpt1 = b + CALL_LEN, *rpt2 = b + 2 * CALL_LEN;
 	bool routed = memcmp(rpt1, "        ", CALL_LEN) || memcmp(rpt2, "        ", CALL_LEN);
 	if (!call_chars(b, true) || (routed && (!repeater_call(rpt1) || !repeater_call(rpt2))))

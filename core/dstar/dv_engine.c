@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (c) 2026 lyra XE1POC
+#include "debuglink/dlog.h"
 #include "dv_engine.h"
 
 #include <string.h>
@@ -55,9 +56,12 @@ static void receive(const air_chunk_t *chunk, void *ctx)
 	}
 }
 
+static unsigned tx_voice_frames, tx_silence_frames;
+
 static void reset_after_tx(void *ctx)
 {
 	dstar_engine_t *e = ctx;
+	dlog("dstar tx: done");
 	dstar_stream_reset(&e->receive);
 }
 
@@ -78,10 +82,15 @@ static void fill(void *ctx)
 			bool have_voice = e->hooks.tx_voice && e->hooks.tx_voice(voice, e->ctx);
 			if (!have_voice && __atomic_load_n(&e->stopping, __ATOMIC_ACQUIRE)) {
 				e->tail = true;
+				dlog("dstar tx: end pattern, voice=%u silence=%u", tx_voice_frames, tx_silence_frames);
 				symbols(e, dstar_end, DSTAR_END_BITS);
 			} else {
 				uint8_t slow[DSTAR_SLOW_DATA_BYTES];
 				dstar_slow_tx(e->slow_header, &e->tx_data, e->seq, e->data_cycle, slow);
+				if (have_voice)
+					tx_voice_frames++;
+				else
+					tx_silence_frames++;
 				if (!have_voice)
 					memcpy(voice, dstar_silence, sizeof(voice));
 				dstar_frame_encode(frame, voice, slow, e->seq);
@@ -128,6 +137,8 @@ bool dstar_engine_prime(dstar_engine_t *e, const dstar_header_t *header)
 	symbols(e, bits, DSTAR_OPEN_BITS);
 	e->stopping = e->tail = false;
 	e->seq = e->data_cycle = 0;
+	tx_voice_frames = tx_silence_frames = 0;
+	dlog("dstar tx: header primed");
 	return air_session_tx_prime(&e->session);
 }
 
